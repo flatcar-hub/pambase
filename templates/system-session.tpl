@@ -12,6 +12,7 @@ session		[success=1 default=ignore]	pam_krb5.so {{ debug }} ignore_root try_firs
 session		[success=1 default=ignore]	pam_systemd_home.so
 {% endif %}
 
+session		optional	pam_umask.so {% if debug %}debug{% else %}silent{% endif +%}
 session		required	pam_unix.so {{ debug }}
 
 {% if sssd %}

@@ -10,23 +10,12 @@ account		required	pam_time.so
 account		include		system-auth
 
 password	include		system-auth
+
 session		optional	pam_loginuid.so
-{% if selinux %}
-session		required	pam_selinux.so close
-{% endif %}
-
 session		required	pam_env.so envfile=/etc/profile.env {{ debug }}
+session		required	pam_namespace.so
+session		optional	pam_keyinit.so force revoke
 session		include		system-auth
-{% if selinux %}
-# Note: modules that run in the user's context must come after this line.
-session		required	pam_selinux.so multiple open
-{% endif %}
-
-{% if not minimal %}
-session		optional	pam_motd.so motd=/etc/motd
-session		optional	pam_lastlog.so never showfailed {{ debug }}
-session		optional	pam_mail.so
-{% endif %}
 
 {% if systemd %}
 -session	optional	pam_systemd.so

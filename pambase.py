@@ -105,6 +105,8 @@ def parse_templates(processed_args):
         "su",
         "system-auth",
         "system-login",
+        "system-postlogin",
+        "system-selinux",
         "system-services",
     ]
 
