@@ -9,11 +9,15 @@ auth		[default={{ 3 + homed + (sssd * 3) }}]	pam_permit.so
 {% endif %}
 
 {% if sssd %}
-auth		[default=1 ignore=ignore success=ok]	pam_usertype.so isregular
-auth		[default=3 ignore=ignore success=ok]	pam_localuser.so
+# FLATCAR: Removed. We aren't limiting login to regular users.
+# auth		[default=1 ignore=ignore success=ok]	pam_usertype.so isregular
+# FLATCAR: Removed. We have some users and groups in
+# /usr/share/baselayout/passwd, not only in /etc/passwd.
+# auth		[default=3 ignore=ignore success=ok]	pam_localuser.so
 {% endif %}
 
-auth		requisite	pam_faillock.so preauth
+# FLATCAR: Added deny, unlock_time and fail_interval to override defaults.
+auth		requisite	pam_faillock.so preauth preauth deny=5 unlock_time=60 fail_interval=120
 
 {% if homed %}
 auth		[success=2 default=ignore]	pam_systemd_home.so
@@ -45,9 +49,13 @@ account		[success={{ 2 if sssd else 1 }} default=ignore]	pam_systemd_home.so
 account		required	pam_unix.so {{ debug }}
 account		required	pam_faillock.so
 {% if sssd %}
-account		sufficient	pam_localuser.so
-account		sufficient	pam_usertype.so issystem
-account		[default=bad success=ok user_unknown=ignore]	pam_sss.so {{ debug }}
+# FLATCAR: Removed. We have some users and groups in
+# /usr/share/baselayout/passwd, not only in /etc/passwd.
+# account		sufficient	pam_localuser.so
+# FLATCAR: Removed. Maybe we could keep it?
+# account		sufficient	pam_usertype.so issystem
+# FLATCAR: Added ignore when sssd is not running
+account		[default=bad success=ok user_unknown=ignore authinfo_unavail=ignore]	pam_sss.so {{ debug }}
 account		required	pam_permit.so
 {% endif %}
 
